@@ -1,0 +1,49 @@
+name: Night Shift autonomous endurance test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/night-shift.yml'
+permissions:
+  contents: read
+concurrency:
+  group: night-shift-endurance
+  cancel-in-progress: false
+jobs:
+  opening:
+    uses: ./.github/workflows/night-worker.yml
+    with:
+      name: opening
+      source: nodejs/node
+      duration: 11700
+  bridge:
+    uses: ./.github/workflows/night-worker.yml
+    with:
+      name: bridge
+      source: npm/cli
+      delay: 9000
+      duration: 9900
+  closing:
+    needs: opening
+    uses: ./.github/workflows/night-worker.yml
+    with:
+      name: closing
+      source: microsoft/TypeScript
+      duration: 11700
+      recovery: true
+  verify:
+    if: always()
+    needs: [opening, bridge, closing]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: night-evidence-*
+          path: downloaded-evidence
+          merge-multiple: true
+      - run: node scripts/verify-shift.mjs downloaded-evidence | tee -a "$GITHUB_STEP_SUMMARY"

@@ -22,3 +22,16 @@ For a real crash test, use the fixture option with `--crash-after-triage`; the p
 SonarQube Cloud is connected to the public project. The quality gate must be computed on real source commits, not inferred from zero lines of code. Unit tests are separate from live-agent runs. A six-hour run, actual crash recovery, and a final demo are still to be verified. Ordinary tests use controlled fixtures and cannot certify model reliability.
 
 This project is being built during the hackathon using ChatGPT engineering assistance and actual Tirion sessions with a local model. The first Tirion full-build attempt had a context overflow; work was decomposed into smaller components. The second context size exhausted available memory. The third Tirion session (sess_6de677937bec0d4f) generated the review guard in Ask mode via the real local model. Its original response is saved in evidence/tirion-policy-original.txt; engineering review corrected its branch order, invalid-input handling, and confidence type. It was integrated and tested rather than taken on trust. See evidence/tirion-build-notes.md. No completed prize submission is claimed.
+
+## Hosted endurance verification (RM0)
+
+The ChatGPT shell terminated the first overnight process after a successful real
+Omega smoke test. Public GitHub Actions standard runners are used for the hosted
+endurance test, with independently useful issue triage on three public repositories.
+GitHub limits each hosted job to six hours, so there are three overlapping worker
+windows, never a claim of one six-hour PID. The bridge worker covers the transition
+from opening to closing. The verifier fails if actual logged wall-clock windows
+have a gap, fewer than six consecutive hours of coverage, a missing audited issue,
+or a missing independent crash/restart drill. The real model is checksum-pinned;
+no paid API, credentials, or private raw checkpoint artifacts are involved.
+The organizer's acceptance of distributed continuous coverage is not guaranteed.

@@ -1,0 +1,52 @@
+name: Night worker
+on:
+  workflow_call:
+    inputs:
+      name:
+        type: string
+        required: true
+      source:
+        type: string
+        required: true
+      duration:
+        type: number
+        required: true
+      delay:
+        type: number
+        default: 0
+      recovery:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  work:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm test
+      - name: Delay bridge launch to overlap workers
+        env:
+          DELAY_SECONDS: ${{ inputs.delay }}
+        run: sleep "$DELAY_SECONDS"
+      - name: Real Omega public issue triage
+        env:
+          SOURCE_REPO: ${{ inputs.source }}
+          DURATION_SECONDS: ${{ inputs.duration }}
+          RUN_NAME: ${{ inputs.name }}
+          RUN_RECOVERY: ${{ inputs.recovery }}
+        run: bash scripts/ci-night-worker.sh
+      - name: Preserve actual run logs and reports, never checkpoints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-evidence-${{ inputs.name }}
+          path: evidence-output/
+          if-no-files-found: warn
+          retention-days: 7
