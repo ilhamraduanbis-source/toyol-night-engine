@@ -3,10 +3,10 @@ set -euo pipefail
 : "${SOURCE_REPO:?}" "${DURATION_SECONDS:?}" "${RUN_NAME:?}"
 TOOLS="${RUNNER_TEMP:?}/toyol-night"
 mkdir -p "$TOOLS" "runs/$RUN_NAME" "evidence-output/$RUN_NAME"
-curl --fail --location --retry 3 --max-time 300   https://github.com/ggml-org/llama.cpp/releases/download/b13559/llama-b13559-bin-ubuntu-x64.tar.gz   -o "$TOOLS/llama.tar.gz"
+curl --proto "=https" --proto-redir "=https" --fail --location --retry 3 --max-time 300   https://github.com/ggml-org/llama.cpp/releases/download/b13559/llama-b13559-bin-ubuntu-x64.tar.gz   -o "$TOOLS/llama.tar.gz"
 echo "d631ae492143ce7c059d2625c33a729a91aa22a75b2c14392dee2ccea6b79ecb  $TOOLS/llama.tar.gz" | sha256sum -c -
 tar -xzf "$TOOLS/llama.tar.gz" -C "$TOOLS"
-curl --fail --location --retry 3 --max-time 900   https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf   -o "$TOOLS/model.gguf"
+curl --proto "=https" --proto-redir "=https" --fail --location --retry 3 --max-time 900   https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf   -o "$TOOLS/model.gguf"
 echo "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  $TOOLS/model.gguf" | sha256sum -c -
 "$TOOLS/llama-b13559/llama-server" -m "$TOOLS/model.gguf" --alias qwen3-4b   --host 127.0.0.1 --port 9931 -c 4096 -np 1 -t 4 -n 256 --jinja   --reasoning-budget 0 --reasoning-format deepseek --no-warmup   > "$TOOLS/llama.log" 2>&1 &
 SERVER_PID=$!

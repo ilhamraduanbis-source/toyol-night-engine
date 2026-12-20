@@ -1,10 +1,6 @@
 name: Night Shift autonomous endurance test
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/night-shift.yml'
 permissions:
   contents: read
 concurrency:
@@ -46,4 +42,4 @@ jobs:
           pattern: night-evidence-*
           path: downloaded-evidence
           merge-multiple: true
-      - run: node scripts/verify-shift.mjs downloaded-evidence | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: node scripts/verify-shift.mjs | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import {join} from "node:path";
-const root=process.argv[2];
-if(!root)throw new Error("Supply the downloaded evidence directory");
+const root="downloaded-evidence";
 async function logs(name) {
+  if(!["opening","bridge","closing","recovery"].includes(name))throw new Error("Unknown worker");
   return (await readFile(join(root,name,"night-shift.jsonl"),"utf8")).trim().split("\n").map(x=>JSON.parse(x));
 }
 const windows=[];

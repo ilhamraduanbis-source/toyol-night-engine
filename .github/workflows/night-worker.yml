@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci && npm test
+      - run: npm ci --ignore-scripts && npm test
       - name: Delay bridge launch to overlap workers
         env:
           DELAY_SECONDS: ${{ inputs.delay }}
