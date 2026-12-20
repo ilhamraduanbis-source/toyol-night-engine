@@ -1,0 +1,4 @@
+[
+  {"number": 1, "title": "Example fixture: restart loses progress", "body": "Synthetic test data only. A long-lived worker loses its saved results after restart. Expected: resume from the last completed phase."},
+  {"number": 2, "title": "Example fixture: document install steps", "body": "Synthetic test data only. Add Node.js prerequisites and recovery commands to the guide."}
+]

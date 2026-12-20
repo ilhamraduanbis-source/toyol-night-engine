@@ -1,19 +1,11 @@
 {
   "name": "toyol-night-engine",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "version": "0.1.0",
+  "description": "Crash-resumable overnight public issue triage through two Omega agents",
   "type": "module",
-  "private": "false",
-  "dependencies": {
-    "@future-agi/omega-core": "1.8.3",
-    "@future-agi/omega-memory": "1.8.3",
-    "@future-agi/omega-sdk": "1.8.3"
-  }
+  "private": true,
+  "license": "MIT",
+  "engines": {"node": ">=22.18.0"},
+  "scripts": {"start": "node src/main.mjs", "test": "node --test test/*.test.mjs", "test:coverage": "node --experimental-test-coverage --test test/*.test.mjs"},
+  "dependencies": {"@future-agi/omega-core": "1.8.3", "@future-agi/omega-memory": "1.8.3", "@future-agi/omega-sdk": "1.8.3"}
 }
