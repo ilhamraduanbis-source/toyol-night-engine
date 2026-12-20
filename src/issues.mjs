@@ -27,10 +27,12 @@ export function validateSource(source) {
 }
 export async function fetchIssues(source, fetcher=fetch) {
   validateSource(source);
-  const url="https://api.github.com/repos/"+source+"/issues?state=open&sort=updated&direction=desc&per_page=25";
+  const query=encodeURIComponent("repo:"+source+" is:issue is:open");
+  const url="https://api.github.com/search/issues?q="+query+"&sort=updated&order=desc&per_page=25";
   const response=await fetcher(url,{headers:{"Accept":"application/vnd.github+json","User-Agent":"ToyolNightEngine/0.1 public-issue-reader"},signal:AbortSignal.timeout(25000)});
   if (!response.ok) throw new Error("GitHub read returned HTTP "+response.status);
-  const results=await response.json();
+  const result=await response.json();
+  const results=result.items;
   if (!Array.isArray(results)) throw new Error("Issue response is not an array");
   return results.map(i=>normalizeIssue(i,source)).filter(Boolean);
 }

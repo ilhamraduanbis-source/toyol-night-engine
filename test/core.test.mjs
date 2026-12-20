@@ -50,8 +50,8 @@ test("redaction and source validation",()=>{
 });
 test("fetch reads only issues and reports source errors",async()=>{
   const good=await fetchIssues("example/repo",async(url)=>{
-    assert.ok(url.startsWith("https://api.github.com/repos/example/repo/issues?"));
-    return {ok:true,json:async()=>[{number:1,title:"Docs"},{number:2,pull_request:{}}]};
+    assert.ok(url.startsWith("https://api.github.com/search/issues?q=repo%3Aexample%2Frepo"));
+    return {ok:true,json:async()=>({items:[{number:1,title:"Docs"},{number:2,pull_request:{}}]})};
   });
   assert.equal(good.length,1);
   await assert.rejects(fetchIssues("example/repo",async()=>({ok:false,status:403})),/403/);
@@ -59,6 +59,7 @@ test("fetch reads only issues and reports source errors",async()=>{
 });
 test("model output validation is fail-closed",()=>{
   assert.deepEqual(validateTriage(parseObject(JSON.stringify(proposal))),proposal);
+  assert.deepEqual(parseObject("```json\n"+JSON.stringify(proposal)+"\n```"),proposal);
   assert.deepEqual(validateAudit(parseObject(JSON.stringify(approved))),approved);
   assert.throws(()=>parseObject("not JSON"));
   assert.throws(()=>parseObject("[]"));

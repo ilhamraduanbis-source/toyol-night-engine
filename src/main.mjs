@@ -39,8 +39,8 @@ export async function run(opts) {
   }
   await lock.writeFile(String(process.pid));await lock.close();
   const started=performance.now();
-  let stop=false;
-  const onSignal=()=>{stop=true;};
+  const stop=new AbortController();
+  const onSignal=()=>stop.abort();
   process.on("SIGINT",onSignal);process.on("SIGTERM",onSignal);
   try{
     const state=await readState(dir);
@@ -49,7 +49,8 @@ export async function run(opts) {
     await logEvent(dir,"process_start",{runId:state.runId,pid:process.pid,targetSeconds:opts.duration,fixture:Boolean(opts.fixture)});
     const agents=makeAgents({url:process.env.MODEL_URL,model:process.env.MODEL_NAME});
     let lastFetch=-Infinity;
-    while(!stop && (performance.now()-started)/1000<opts.duration) {
+    while((performance.now()-started)/1000<opts.duration) {
+      if(stop.signal.aborted) break;
       const now=performance.now();
       if(now-lastFetch>=opts.poll*1000){
         lastFetch=now;
@@ -69,10 +70,10 @@ export async function run(opts) {
       const elapsedSeconds=(performance.now()-started)/1000;
       await logEvent(dir,"heartbeat",{elapsedSeconds:Math.floor(elapsedSeconds),processed:state.issues.filter(i=>i.stage==="reviewed").length});
       await writeFile(join(dir,"morning-report.md"),report(state,{elapsedSeconds}),"utf8");
-      if(!didWork && !stop)await sleep(Math.min(30000,Math.max(1,opts.duration*1000-(performance.now()-started))));
+      if(!didWork && !stop.signal.aborted)await sleep(Math.min(30000,Math.max(1,opts.duration*1000-(performance.now()-started))));
     }
     const elapsedSeconds=(performance.now()-started)/1000;
-    await logEvent(dir,"process_end",{elapsedSeconds:Math.floor(elapsedSeconds),completedTarget:!stop&&elapsedSeconds>=opts.duration,runId:state.runId});
+    await logEvent(dir,"process_end",{elapsedSeconds:Math.floor(elapsedSeconds),completedTarget:!stop.signal.aborted&&elapsedSeconds>=opts.duration,runId:state.runId});
     await writeFile(join(dir,"morning-report.md"),report(state,{elapsedSeconds}),"utf8");
   } finally {
     process.off("SIGINT",onSignal);process.off("SIGTERM",onSignal);

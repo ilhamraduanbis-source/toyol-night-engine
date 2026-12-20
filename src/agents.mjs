@@ -2,7 +2,12 @@ import {runAgent,chatCompletionsModel} from "@future-agi/omega-core";
 
 const labels = new Set(["bug","feature","documentation","question","maintenance","needs-review"]);
 export function parseObject(text) {
-  const value = JSON.parse(String(text).trim().replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,""));
+  let raw=String(text).trim();
+  if(raw.startsWith("```") && raw.endsWith("```")) {
+    raw=raw.slice(3,-3).trim();
+    if(raw.slice(0,4).toLowerCase()==="json") raw=raw.slice(4).trim();
+  }
+  const value=JSON.parse(raw);
   if (typeof value!=="object" || value===null || Array.isArray(value)) throw new Error("Model output is not an object");
   return value;
 }
