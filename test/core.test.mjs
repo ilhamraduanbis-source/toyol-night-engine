@@ -30,7 +30,7 @@ test("durable triage checkpoint survives interrupted audit without repeating tri
   const restored=await readState(dir);
   assert.equal(restored.issues[0].stage,"triaged");
   await processOne({dir,state:restored,triage:async()=>{triageCalls++;return proposal;},audit:async()=>{auditCalls++;return approved;}});
-  assert.equal(triageCalls,1);assert.equal(auditCalls,1);assert.equal((await readState(dir)).issues[0].stage,"reviewed");
+  assert.equal(triageCalls,1);assert.equal(auditCalls,1);assert.equal((await readState(dir)).issues[0].stage,"reviewed");assert.equal((await readState(dir)).issues[0].gate.decision,"approve");
   const log=(await readFile(join(dir,"night-shift.jsonl"),"utf8")).trim().split("\n").map(JSON.parse);
   assert.equal(log.filter(x=>x.event==="triage_saved").length,1);
 });
@@ -71,7 +71,7 @@ test("model output validation is fail-closed",()=>{
 });
 test("report labels observed outcomes without asserting actual gate or money",async t=>{
   const state=await readState(await temp(t));
-  enqueue(state,[issue]);state.issues[0].stage="reviewed";state.issues[0].triage=proposal;state.issues[0].audit=approved;
+  enqueue(state,[issue]);state.issues[0].stage="reviewed";state.issues[0].triage=proposal;state.issues[0].audit=approved;state.issues[0].gate={decision:"approve",reason:"High confidence and approval"};
   const out=report(state,{elapsedSeconds:30});
   assert.match(out,/Approved proposals: 1/);assert.match(out,/runtime \(s\): 30/);assert.match(out,/refer to actual project dashboard/);
 });

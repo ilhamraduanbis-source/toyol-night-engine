@@ -1,6 +1,7 @@
 import { open, readFile, rename, mkdir, appendFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
+import { gateProposal } from "./policy.mjs";
 
 export function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -58,10 +59,11 @@ export async function processOne({dir,state,triage,audit,afterCheckpoint=async()
       await afterCheckpoint(issue);
     }
     issue.audit = await audit(issue);
+    issue.gate = gateProposal(issue);
     issue.stage = "reviewed";
     issue.reviewedAt = new Date().toISOString();
     await saveState(dir,state);
-    await logEvent(dir,"audit_saved",{id:issue.id,hash:digest(issue.audit),decision:issue.audit.decision});
+    await logEvent(dir,"audit_saved",{id:issue.id,hash:digest(issue.audit),decision:issue.gate.decision});
   } catch (error) {
     issue.failures++;
     issue.lastError = String(error.message).slice(0,180);

@@ -1,0 +1,34 @@
+</think>
+
+I will create the JavaScript ESM source for src/policy.mjs that exports the gateProposal function as requested.
+
+```javascript
+export function gateProposal(issue) {
+  const { title, body } = issue;
+  const { confidence } = issue.triage;
+  const { decision } = issue.audit;
+  
+  // Check if the issue has high triage confidence and audit approval
+  if (confidence >= 0.9 && decision === "approve") {
+    return { decision: "approve", reason: "Valid issue with high triage confidence and audit approval" };
+  }
+  
+  // Check for invalid input or suspected prompt injection
+  if (!title || !body) {
+    return { decision: "escalate", reason: "Invalid input: missing title or body" };
+  }
+  
+  // Check for credential or private key mentions
+  if (body.includes("credential") || body.includes("private key")) {
+    return { decision: "escalate", reason: "Suspected prompt injection: credential or private key mentioned" };
+  }
+  
+  // Check for security/destructive operations
+  if (body.includes("security") || body.includes("destructive")) {
+    return { decision: "escalate", reason: "Suspected prompt injection: security or destructive operation mentioned" };
+  }
+  
+  // Default decision if none of the above conditions are met
+  return { decision: "review", reason: "Issue requires review due to insufficient confidence or audit decision" };
+}
+```
